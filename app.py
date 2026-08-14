@@ -59,6 +59,18 @@ st.markdown(
         margin-top: 8px;
     }
 
+    .prediction-inr {
+        font-size: 24px;
+        font-weight: 600;
+        margin-top: 8px;
+    }
+
+    .prediction-note {
+        font-size: 14px;
+        opacity: 0.9;
+        margin-top: 5px;
+    }
+
     .section-title {
         font-size: 22px;
         font-weight: 700;
@@ -70,6 +82,13 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
+
+
+# =========================================================
+# EURO TO INR CONVERSION RATE
+# =========================================================
+
+EUR_TO_INR = 110.193
 
 
 # =========================================================
@@ -133,6 +152,10 @@ with st.sidebar:
     st.write("**Features:** 22")
 
     st.divider()
+
+    st.write(
+        f"**EUR → INR Rate:** ₹{EUR_TO_INR:,.3f}"
+    )
 
     st.caption(
         "Enter realistic store information for a meaningful prediction."
@@ -407,16 +430,19 @@ if predict_button:
     validation_errors = []
 
     if customers < 0:
+
         validation_errors.append(
             "Number of customers cannot be negative."
         )
 
     if competition_open_month > 0 and competition_open_year == 0:
+
         validation_errors.append(
             "Please provide Competition Open Since Year."
         )
 
     if promo2_since_week > 0 and promo2_since_year == 0:
+
         validation_errors.append(
             "Please provide Promo2 Since Year."
         )
@@ -426,6 +452,7 @@ if predict_button:
         st.error("Please fix the following inputs:")
 
         for error in validation_errors:
+
             st.write(f"• {error}")
 
         st.stop()
@@ -534,8 +561,10 @@ if predict_button:
     )
 
     input_data["CompetitionOpenMonths"] = (
+
         input_data["CompetitionOpenMonths"]
         .clip(lower=0)
+
     )
 
 
@@ -560,8 +589,10 @@ if predict_button:
     )
 
     input_data["Promo2ActiveMonths"] = (
+
         input_data["Promo2ActiveMonths"]
         .clip(lower=0)
+
     )
 
 
@@ -586,23 +617,29 @@ if predict_button:
 
 
         # -------------------------------------------------
+        # EUR TO INR CONVERSION
+        # -------------------------------------------------
+
+        prediction_inr = prediction * EUR_TO_INR
+
+
+        # -------------------------------------------------
         # RESULT
         # -------------------------------------------------
 
         st.divider()
 
-        st.markdown(
-            f"""
-            <div class="prediction-card">
-                <div class="prediction-label">
-                    📊 Predicted Daily Sales
-                </div>
-                <div class="prediction-value">
-                    € {prediction:,.2f}
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True
+        # Main prediction shown in Indian Rupees.
+        # The model prediction is generated in EUR and then
+        # converted to INR using the fixed conversion rate above.
+        st.metric(
+            "🇮🇳 Predicted Daily Sales (INR)",
+            f"₹ {prediction_inr:,.2f}"
+        )
+
+        st.info(
+            f"💱 Conversion used: 1 EUR = ₹{EUR_TO_INR:,.3f} | "
+            f"Original model prediction: € {prediction:,.2f}"
         )
 
 
@@ -635,6 +672,16 @@ if predict_button:
                 "🎯 Promotion",
                 promo
             )
+
+
+        # -------------------------------------------------
+        # ADDITIONAL SALES INFORMATION
+        # -------------------------------------------------
+
+        st.metric(
+            "🇮🇳 Approx. Sales in INR",
+            f"₹ {prediction_inr:,.2f}"
+        )
 
 
         st.success(
